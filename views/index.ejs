@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <meta name="description" content="Professional Ansible AI Assistant for automation queries and solutions">
+    <meta name="theme-color" content="#EE0000">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect width="40" height="40" rx="8" fill="#EE0000"/>
+                    <path d="M20 8L28 16H24V24H16V16H12L20 8Z" fill="white"/>
+                </svg>
+                <h1>Ansible AI Assistant</h1>
+            </div>
+            <div class="header-info">
+                <div class="status-indicator">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>Online</span>
+                </div>
+                <% if (dataLoaded) { %>
+                <div class="data-info">
+                    <span class="data-count"><%= totalEntries %> solutions available</span>
+                </div>
+                <% } %>
+                <div class="session-info">
+                    <span class="session-id">Session: <%= sessionInfo.id %></span>
+                    <span class="session-age"><%= sessionInfo.age %>m active</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="welcome-section">
+                <h2>Welcome to Ansible AI Assistant</h2>
+                <p>I'm here to help you with your Ansible automation questions and challenges. Simply describe your issue or ask your question, and I'll provide you with the best solution from our comprehensive knowledge base.</p>
+                
+                <% if (!dataLoaded) { %>
+                <div class="warning-banner">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 2L18 16H2L10 2Z" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M10 8V12" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="10" cy="15" r="1" fill="#F59E0B"/>
+                    </svg>
+                    <span>Knowledge base is loading. Some features may be limited.</span>
+                </div>
+                <% } %>
+
+                <% if (sessionInfo.queries > 0) { %>
+                <div class="session-stats">
+                    <span class="stat-item">
+                        <strong><%= sessionInfo.queries %></strong> queries this session
+                    </span>
+                </div>
+                <% } %>
+            </div>
+
+            <div class="progress-section">
+                <div class="attempt-tracker">
+                    <span class="attempt-label">Query Attempts:</span>
+                    <div class="attempt-dots">
+                        <span class="attempt-dot <%= attempts >= 1 ? 'used' : '' %>" aria-label="Attempt 1"></span>
+                        <span class="attempt-dot <%= attempts >= 2 ? 'used' : '' %>" aria-label="Attempt 2"></span>
+                        <span class="attempt-dot <%= attempts >= 3 ? 'used' : '' %>" aria-label="Attempt 3"></span>
+                    </div>
+                    <span class="attempt-count"><%= attempts %>/3</span>
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-label="Conversation history">
+                    <div class="message bot-message">
+                        <div class="message-avatar" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="10" fill="#EE0000"/>
+                                <path d="M8 12h8M12 8v8" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="message-content">
+                            <p>Hello! I'm your Ansible AI Assistant. How can I help you today?</p>
+                            <div class="message-suggestions">
+                                <span class="suggestion-label">Try asking about:</span>
+                                <div class="suggestion-tags">
+                                    <button class="suggestion-tag" data-suggestion="How do I create a playbook?">Playbooks</button>
+                                    <button class="suggestion-tag" data-suggestion="How do I set up inventory?">Inventory</button>
+                                    <button class="suggestion-tag" data-suggestion="How do I use variables?">Variables</button>
+                                    <button class="suggestion-tag" data-suggestion="What are handlers?">Handlers</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="queryForm" class="query-form">
+                    <div class="input-group">
+                        <label for="queryInput" class="sr-only">Enter your Ansible question</label>
+                        <textarea 
+                            id="queryInput" 
+                            name="query" 
+                            placeholder="Describe your Ansible question or issue..."
+                            rows="3"
+                            required
+                            aria-describedby="input-help"
+                            maxlength="1000"
+                        ></textarea>
+                        <div id="input-help" class="input-help">
+                            <span id="charCount">0/1000</span>
+                            <span class="help-text">Press Ctrl+Enter to send</span>
+                        </div>
+                        <button type="submit" id="submitBtn" class="submit-btn" aria-describedby="submit-help">
+                            <span>Send Query</span>
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M8 1L15 8L8 15M15 8H1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="submit-help" class="sr-only">Submit your query to get AI assistance</div>
+                </form>
+            </div>
+
+            <div id="suggestionsPanel" class="suggestions-panel hidden">
+                <h3>Did you mean?</h3>
+                <div id="suggestionsList" class="suggestions-list"></div>
+            </div>
+
+            <div id="satisfactionDialog" class="satisfaction-dialog hidden" role="dialog" aria-labelledby="satisfaction-title" aria-modal="true">
+                <div class="dialog-backdrop"></div>
+                <div class="dialog-content">
+                    <h3 id="satisfaction-title">Was this solution helpful?</h3>
+                    <p>Please let me know if the provided solution resolved your issue.</p>
+                    <div class="dialog-buttons">
+                        <button id="satisfiedBtn" class="btn btn-primary">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M13 5L6 12L3 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Yes, thank you!
+                        </button>
+                        <button id="notSatisfiedBtn" class="btn btn-secondary">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            No, I need more help
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <p>&copy; Ansible AI Assistant.</p>
+                <!-- <div class="footer-links">
+                    <a href="#" class="footer-link">Documentation</a>
+                    <a href="#" class="footer-link">Support</a>
+                    <a href="#" class="footer-link">Privacy</a>
+                </div> -->
+            </div>
+        </footer>
+    </div>
+
+    <div id="toast" class="toast hidden" role="alert" aria-live="assertive"></div>
+
+    <script src="/script.js"></script>
+</body>
+</html>

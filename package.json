@@ -1,0 +1,29 @@
+{
+  "name": "ansible-ai-tool",
+  "version": "1.0.0",
+  "description": "Formal and attractive web-based Ansible AI tool",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "setup": "node scripts/setup-test-data.js",
+    "test": "node scripts/start-test-server.js",
+    "test-only": "node test/testRunner.js",
+    "prestart": "npm run setup"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "xlsx": "^0.18.5",
+    "express-session": "^1.17.3",
+    "session-file-store": "^1.5.0",
+    "body-parser": "^1.20.2",
+    "path": "^0.12.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["ansible", "ai", "automation", "express"],
+  "author": "Your Name",
+  "license": "MIT"
+}
